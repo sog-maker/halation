@@ -212,7 +212,7 @@ static void note_event(const vibe_event *e)
             return;
         on = !(vd[0].gate && !vd[0].gen && vd[0].note == note);
     }
-    key_event(t, note, on);
+    play(t, note, on);
 }
 
 static void button_event(uint32_t id, uint32_t down)
