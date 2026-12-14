@@ -9,8 +9,8 @@ vier Synth-Spuren und eine Drum-Maschine, die von selbst oder unter deinen Händ
   <img src="https://img.shields.io/badge/Hardware-M--VAVE%20FM--1-555" alt="Hardware: M-VAVE FM-1">
 </p>
 
-<p align="center"><b>Neu in 1.1.0:</b> jede Taste hat einen festen Effekt und einen festen Akkord oder ein Arpeggio, auch bei gestopptem Sequenzer ·
-<a href="https://github.com/sog-maker/halation/releases/tag/v1.1.0">die Versionshinweise</a></p>
+<p align="center"><b>Neu in 1.1.1:</b> die VIBE-FM-Version hat dieselben Tasten-Effekte wie der FM-1 ·
+<a href="https://github.com/sog-maker/halation/releases/tag/v1.1.1">die Versionshinweise</a></p>
 
 <p align="center"><b>Neu bei HALATION?</b> Lies die <a href="#bedienung">Bedienung</a>, lege den <a href="docs/cheatsheet/HALATION-Cheat-Sheet-DE.pdf">Spickzettel</a> (<a href="docs/cheatsheet/HALATION-Cheat-Sheet.pdf">English</a>) neben das Gerät und folge der <a href="INSTALL.de.md">Installation</a>.<br>
 <b>In der DAW:</b> <a href="#vibe-fm">VIBE FM</a> spielt dasselbe Instrument als Vibe und folgt dem Transport der DAW.</p>

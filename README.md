@@ -11,8 +11,8 @@ four synth tracks and a drum machine that play by themselves or under your hands
   <img src="https://img.shields.io/badge/hardware-M--VAVE%20FM--1-555" alt="Hardware: M-VAVE FM-1">
 </p>
 
-<p align="center"><b>New in 1.1.0:</b> every key has its own fixed effect and chord or arpeggio, also with the sequencer stopped ·
-<a href="https://github.com/sog-maker/halation/releases/tag/v1.1.0">the release notes</a></p>
+<p align="center"><b>New in 1.1.1:</b> the VIBE FM version has the same key effects as the FM-1 ·
+<a href="https://github.com/sog-maker/halation/releases/tag/v1.1.1">the release notes</a></p>
 
 <p align="center"><b>New to HALATION?</b> Read the <a href="#controls">controls</a>, keep the <a href="docs/cheatsheet/HALATION-Cheat-Sheet.pdf">cheat sheet</a> (<a href="docs/cheatsheet/HALATION-Cheat-Sheet-DE.pdf">Deutsch</a>) next to the unit, and follow the <a href="INSTALL.md">installation</a>.<br>
 <b>In a DAW:</b> <a href="#vibe-fm">VIBE FM</a> runs the same instrument as a Vibe, and follows the DAW's transport.</p>
