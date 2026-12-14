@@ -207,6 +207,10 @@ static void note_event(const vibe_event *e)
             return;
         t = held_on[n] - 1u, note = held_as[n], held_on[n] = 0;
     }
+    if (n >= 53u && n < 80u) {
+        fx_key(t, note, on, n - 53u);
+        return;
+    }
     if (t == T_DRONE) {
         if (!on)
             return;
