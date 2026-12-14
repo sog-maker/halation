@@ -12,7 +12,7 @@ vier Synth-Spuren und eine Drum-Maschine, die von selbst oder unter deinen Händ
 <p align="center"><b>Neu in 1.0.0:</b> die erste Veröffentlichung, für den FM-1 und als Vibe für VIBE FM ·
 <a href="https://github.com/sog-maker/halation/releases/tag/v1.0.0">die Versionshinweise</a></p>
 
-<p align="center"><b>Neu bei HALATION?</b> Lies die <a href="#bedienung">Bedienung</a> und folge der <a href="INSTALL.de.md">Installation</a>.<br>
+<p align="center"><b>Neu bei HALATION?</b> Lies die <a href="#bedienung">Bedienung</a>, lege den <a href="docs/cheatsheet/HALATION-Cheat-Sheet-DE.pdf">Spickzettel</a> (<a href="docs/cheatsheet/HALATION-Cheat-Sheet.pdf">English</a>) neben das Gerät und folge der <a href="INSTALL.de.md">Installation</a>.<br>
 <b>In der DAW:</b> <a href="#vibe-fm">VIBE FM</a> spielt dasselbe Instrument als Vibe und folgt dem Transport der DAW.</p>
 
 <p align="center"><img src="docs/img/screens.png" alt="HALATION Bildschirme" width="720"></p>
@@ -105,7 +105,7 @@ Kanal 1 bis 5 spielen Bass, Pad, Lead/Bells, Stabs und Drums; Kanal 6, 7 und 8 C
 
 ## VIBE FM
 
-HALATION läuft auch als Vibe: im Plugin VIBE FM (VST3, AU, CLAP), im Web-Player und auf der VIBE, gebaut mit dem VIBE FM SDK. Klang und Bild sind dieselben wie am FM-1.
+HALATION läuft auch als Vibe: im Plugin VIBE FM (VST3, AU, CLAP), im Browser-Playground und auf der VIBE, gebaut mit dem VIBE FM SDK. Klang und Bild sind dieselben wie am FM-1.
 
 <p align="center"><img src="docs/img/vibe.png" alt="HALATION in VIBE FM" width="480"></p>
 
@@ -133,6 +133,7 @@ Selbst bauen: VIBE FM SDK, Zig 0.13.0 und `VIBE_SDK=... ZIG=... ./vibe/build.sh`
 | --- | --- | --- |
 | Übersicht | [README.md](README.md) | [README.de.md](README.de.md) |
 | Installation | [INSTALL.md](INSTALL.md) | [INSTALL.de.md](INSTALL.de.md) |
+| Spickzettel | [HALATION-Cheat-Sheet.pdf](docs/cheatsheet/HALATION-Cheat-Sheet.pdf) | [HALATION-Cheat-Sheet-DE.pdf](docs/cheatsheet/HALATION-Cheat-Sheet-DE.pdf) |
 | Änderungen | [CHANGELOG.md](CHANGELOG.md) | dieselbe Datei |
 | Lizenzen und Danksagungen | [LICENSING.md](LICENSING.md), [CREDITS.md](CREDITS.md) | dieselben Dateien |
 

@@ -14,7 +14,7 @@ four synth tracks and a drum machine that play by themselves or under your hands
 <p align="center"><b>New in 1.0.0:</b> the first release, for the FM-1 and as a Vibe for VIBE FM ·
 <a href="https://github.com/sog-maker/halation/releases/tag/v1.0.0">the release notes</a></p>
 
-<p align="center"><b>New to HALATION?</b> Read the <a href="#controls">controls</a> and follow the <a href="INSTALL.md">installation</a>.<br>
+<p align="center"><b>New to HALATION?</b> Read the <a href="#controls">controls</a>, keep the <a href="docs/cheatsheet/HALATION-Cheat-Sheet.pdf">cheat sheet</a> (<a href="docs/cheatsheet/HALATION-Cheat-Sheet-DE.pdf">Deutsch</a>) next to the unit, and follow the <a href="INSTALL.md">installation</a>.<br>
 <b>In a DAW:</b> <a href="#vibe-fm">VIBE FM</a> runs the same instrument as a Vibe, and follows the DAW's transport.</p>
 
 <p align="center"><img src="docs/img/screens.png" alt="HALATION screens" width="720"></p>
@@ -107,7 +107,7 @@ Channels 1 to 5 play Bass, Pad, Lead/Bells, Stabs and Drums; channels 6, 7 and 8
 
 ## VIBE FM
 
-HALATION also runs as a Vibe: in the VIBE FM plugin (VST3, AU, CLAP), in the web player and on the VIBE, built with the VIBE FM SDK. It is the same engine and picture as on the FM-1.
+HALATION also runs as a Vibe: in the VIBE FM plugin (VST3, AU, CLAP), in the browser playground and on the VIBE, built with the VIBE FM SDK. It is the same engine and picture as on the FM-1.
 
 <p align="center"><img src="docs/img/vibe.png" alt="HALATION in VIBE FM" width="480"></p>
 
@@ -135,6 +135,7 @@ To build it: a VIBE FM SDK checkout, Zig 0.13.0 and `VIBE_SDK=... ZIG=... ./vibe
 | --- | --- | --- |
 | Overview | [README.md](README.md) | [README.de.md](README.de.md) |
 | Installation | [INSTALL.md](INSTALL.md) | [INSTALL.de.md](INSTALL.de.md) |
+| Cheat sheet | [HALATION-Cheat-Sheet.pdf](docs/cheatsheet/HALATION-Cheat-Sheet.pdf) | [HALATION-Cheat-Sheet-DE.pdf](docs/cheatsheet/HALATION-Cheat-Sheet-DE.pdf) |
 | Changes | [CHANGELOG.md](CHANGELOG.md) | the same file |
 | Licences and credits | [LICENSING.md](LICENSING.md), [CREDITS.md](CREDITS.md) | the same files |
 
