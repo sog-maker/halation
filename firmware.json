@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "halation",
+  "name": "HALATION",
+  "author": "Schlensog Audio Lab",
+  "license": "MPL-2.0",
+  "tagline": "a generative synth for the FM-1",
+  "description": "A generative dark synth with drums and a visualizer.",
+  "tags": ["synth"],
+  "install": "https://github.com/sog-maker/halation/blob/main/INSTALL.md",
+  "source": "https://github.com/sog-maker/halation",
+  "screenshot": "docs/img/screen.png",
+  "hardware": {
+    "models": ["FM-1"],
+    "flash": ["856014", "B36014"],
+    "features": ["usb-audio-in", "usb-audio-out", "second-core", "screen-reader"]
+  }
+}

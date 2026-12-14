@@ -1,0 +1,26 @@
+diff --git a/device/main_fm1.c b/device/main_fm1.c
+index 954b6c3..80da74b 100644
+--- a/device/main_fm1.c
++++ b/device/main_fm1.c
+@@ -114,7 +114,7 @@ static void render_block(int32_t *o)                /* ALNK0: one half, measured
+             }
+             if (radio_quiet)
+                 continue;
+-            uac_mix(o + 2u * k, REND_FRAMES, gain, master_pos, full, usb_play_q12, route);   /* the USB
++            uac_mix(o + 2u * k, REND_FRAMES, uac_full == 2 ? 0u : gain, master_pos, full, usb_play_q12, route);   /* the USB
+                                                      * recording, then the computer's audio, then MASTER if full */
+ #if FM1B_BT_AUDIO
+ #ifdef APP_BT_FRAMES
+diff --git a/device/plat_fm1.c b/device/plat_fm1.c
+index 4fdea5f..c96de3d 100644
+--- a/device/plat_fm1.c
++++ b/device/plat_fm1.c
+@@ -437,7 +437,7 @@ void plat_host_patience(uint32_t try_ms, uint32_t total_ms)
+ }
+ /* USB audio full: the render at full level for the USB audio input, MASTER after it (main_fm1.c render_block) */
+ static volatile uint8_t uac_full;
+-void plat_usb_audio_full(int on) { uac_full = (uint8_t)(on != 0); }
++void plat_usb_audio_full(int on) { uac_full = (uint8_t)on; }   /* 2: full, the speaker silent (fm1-synth) */
+ /* USB audio output as the app's input (app.h APP_USB_ROUTE): the route asked, and the block app_render may read
+  * (main_fm1.c render_block); without usb_audio_out, never a block */
+ #ifdef APP_USB_ROUTE
