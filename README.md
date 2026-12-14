@@ -1,10 +1,47 @@
-<p align="center"><img src="docs/img/banner.png" alt="HALATION" width="720"></p>
+<p align="center">
+  <img src="docs/img/banner.png" alt="HALATION" width="720">
+</p>
+
+<p align="center"><b>A generative dark synth for the M-VAVE FM-1, and the same instrument as a Vibe for VIBE FM</b><br>
+four synth tracks and a drum machine that play by themselves or under your hands, with an ASCII tunnel that follows along</p>
+
+<p align="center">
+  <a href="https://github.com/sog-maker/halation/releases/latest"><img src="https://img.shields.io/github/v/release/sog-maker/halation?label=release&color=c62d39" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MPL--2.0-blue.svg" alt="License: MPL-2.0"></a>
+  <img src="https://img.shields.io/badge/hardware-M--VAVE%20FM--1-555" alt="Hardware: M-VAVE FM-1">
+</p>
+
+<p align="center"><b>New in 1.0.0:</b> the first release, for the FM-1 and as a Vibe for VIBE FM ·
+<a href="https://github.com/sog-maker/halation/releases/tag/v1.0.0">the release notes</a></p>
+
+<p align="center"><b>New to HALATION?</b> Read the <a href="#controls">controls</a> and follow the <a href="INSTALL.md">installation</a>.<br>
+<b>In a DAW:</b> <a href="#vibe-fm">VIBE FM</a> runs the same instrument as a Vibe, and follows the DAW's transport.</p>
 
 <p align="center"><img src="docs/img/screens.png" alt="HALATION screens" width="720"></p>
 
-**HALATION is a generative dark synth firmware for the M-VAVE FM-1.** Four synth tracks and a drum machine that can play by themselves or under your hands, with a visualizer that follows along.
+HALATION is a generative dark synth firmware for the M-VAVE FM-1. Four synth tracks and a drum machine that can play by themselves or under your hands, with a visualizer that follows along.
 
-[Deutsch](README.de.md) · [Install](INSTALL.md) · [VIBE FM](#vibe-fm) · Licence: MPL-2.0 · Hardware: M-VAVE FM-1
+HALATION is free software. It is built on [fm1-base](https://github.com/charlesvestal/fm1-base), the platform layer of the FM-1 firmware, and it is not M-VAVE's firmware: please report its behaviour [here](https://github.com/sog-maker/halation/issues).
+
+## Install
+
+Custom firmware, at your own risk; the way back is below.
+
+Installing replaces the firmware on your FM-1 and can overwrite data saved on it. Back up what you want to keep.
+
+**Download** `halation-1.0.0.fwsc` from the latest release and check it against `SHA256SUMS`.
+
+**With Python 3:**
+
+    git clone --recursive https://github.com/charlesvestal/fm1-base
+    pip install mido python-rtmidi
+    python fm1-base/tools/fm1_install.py halation-1.0.0.fwsc
+
+**Connecting:** connect the FM-1 by USB and close programs that use its MIDI port. Do not unplug it until the installer reports that it is done.
+
+**Back to the official firmware:** install the stock M-VAVE firmware (or any other FM-1 firmware) the same way, with its own `.fwsc` file.
+
+Step by step: [INSTALL.md](INSTALL.md) · [Deutsch](INSTALL.de.md).
 
 ## At a glance
 
@@ -92,6 +129,15 @@ It uses what the FM-1 does not have: 16 pads, the 480 x 320 display and the DAW'
 
 To build it: a VIBE FM SDK checkout, Zig 0.13.0 and `VIBE_SDK=... ZIG=... ./vibe/build.sh`.
 
+## Documentation
+
+| | English | Deutsch |
+| --- | --- | --- |
+| Overview | [README.md](README.md) | [README.de.md](README.de.md) |
+| Installation | [INSTALL.md](INSTALL.md) | [INSTALL.de.md](INSTALL.de.md) |
+| Changes | [CHANGELOG.md](CHANGELOG.md) | the same file |
+| Licences and credits | [LICENSING.md](LICENSING.md), [CREDITS.md](CREDITS.md) | the same files |
+
 ## Build from source
 
 Linux or WSL, with Python 3 and Pillow, the JieLi toolchain and the AC79 SDK files (see the [fm1-base](https://github.com/charlesvestal/fm1-base) instructions):
@@ -104,6 +150,10 @@ The package is `app/build/`. `build.sh` fetches fm1-base at a fixed commit and a
 ## If the device does not start
 
 See [INSTALL.md](INSTALL.md#the-way-back).
+
+## Support
+
+Bugs and questions: [open an issue](https://github.com/sog-maker/halation/issues).
 
 ## Credits
 

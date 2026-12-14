@@ -1,10 +1,45 @@
 <p align="center"><img src="docs/img/banner.png" alt="HALATION" width="720"></p>
 
+<p align="center"><b>Eine generative, dunkle Synth-Firmware für den M-VAVE FM-1, und dasselbe Instrument als Vibe für VIBE FM</b><br>
+vier Synth-Spuren und eine Drum-Maschine, die von selbst oder unter deinen Händen spielen, mit einem ASCII-Tunnel, der mitfliegt</p>
+
+<p align="center">
+  <a href="https://github.com/sog-maker/halation/releases/latest"><img src="https://img.shields.io/github/v/release/sog-maker/halation?label=release&color=c62d39" alt="Neueste Version"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/Lizenz-MPL--2.0-blue.svg" alt="Lizenz: MPL-2.0"></a>
+  <img src="https://img.shields.io/badge/Hardware-M--VAVE%20FM--1-555" alt="Hardware: M-VAVE FM-1">
+</p>
+
+<p align="center"><b>Neu in 1.0.0:</b> die erste Veröffentlichung, für den FM-1 und als Vibe für VIBE FM ·
+<a href="https://github.com/sog-maker/halation/releases/tag/v1.0.0">die Versionshinweise</a></p>
+
+<p align="center"><b>Neu bei HALATION?</b> Lies die <a href="#bedienung">Bedienung</a> und folge der <a href="INSTALL.de.md">Installation</a>.<br>
+<b>In der DAW:</b> <a href="#vibe-fm">VIBE FM</a> spielt dasselbe Instrument als Vibe und folgt dem Transport der DAW.</p>
+
 <p align="center"><img src="docs/img/screens.png" alt="HALATION Bildschirme" width="720"></p>
 
 **HALATION ist eine generative, dunkle Synth-Firmware für den M-VAVE FM-1.** Vier Synth-Spuren und eine Drum-Maschine, die von selbst oder unter deinen Händen spielen, mit einem Visualizer dazu.
 
-[English](README.md) · [Installation](INSTALL.de.md) · [VIBE FM](#vibe-fm) · Lizenz: MPL-2.0 · Hardware: M-VAVE FM-1
+HALATION ist freie Software. Sie baut auf [fm1-base](https://github.com/charlesvestal/fm1-base) auf, der Plattformschicht der FM-1-Firmware, und ist nicht die Firmware von M-VAVE: Fehlverhalten bitte [hier](https://github.com/sog-maker/halation/issues) melden.
+
+## Installation
+
+Eigene Firmware, auf eigenes Risiko; der Weg zurück steht unten.
+
+Die Installation ersetzt die Firmware auf dem FM-1 und kann gespeicherte Daten überschreiben. Sichere, was du behalten willst.
+
+**Herunterladen:** `halation-1.0.0.fwsc` aus dem neuesten Release laden und mit `SHA256SUMS` prüfen.
+
+**Mit Python 3:**
+
+    git clone --recursive https://github.com/charlesvestal/fm1-base
+    pip install mido python-rtmidi
+    python fm1-base/tools/fm1_install.py halation-1.0.0.fwsc
+
+**Anschließen:** FM-1 per USB verbinden und Programme schließen, die seinen MIDI-Port benutzen. Nicht abziehen, bis das Installationsprogramm „done“ meldet.
+
+**Zurück zur Original-Firmware:** die originale M-VAVE-Firmware (oder eine andere FM-1-Firmware) auf dieselbe Weise mit ihrer eigenen `.fwsc`-Datei installieren.
+
+Schritt für Schritt: [INSTALL.de.md](INSTALL.de.md) · [English](INSTALL.md).
 
 ## Auf einen Blick
 
@@ -92,6 +127,15 @@ Genutzt wird, was der FM-1 nicht hat: 16 Pads, das Display mit 480 x 320 und der
 
 Selbst bauen: VIBE FM SDK, Zig 0.13.0 und `VIBE_SDK=... ZIG=... ./vibe/build.sh`.
 
+## Dokumentation
+
+| | English | Deutsch |
+| --- | --- | --- |
+| Übersicht | [README.md](README.md) | [README.de.md](README.de.md) |
+| Installation | [INSTALL.md](INSTALL.md) | [INSTALL.de.md](INSTALL.de.md) |
+| Änderungen | [CHANGELOG.md](CHANGELOG.md) | dieselbe Datei |
+| Lizenzen und Danksagungen | [LICENSING.md](LICENSING.md), [CREDITS.md](CREDITS.md) | dieselben Dateien |
+
 ## Selbst bauen
 
 Siehe [README.md](README.md#build-from-source).
@@ -99,6 +143,10 @@ Siehe [README.md](README.md#build-from-source).
 ## Wenn das Gerät nicht startet
 
 Siehe [INSTALL.de.md](INSTALL.de.md#der-weg-zurück).
+
+## Support
+
+Fehler und Fragen: [Issue öffnen](https://github.com/sog-maker/halation/issues).
 
 ## Danke an
 
