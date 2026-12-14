@@ -155,8 +155,10 @@ static void fx_back(void)
     if (xfx.on)
         tk[xfx.t][PG_FX - 1][xfx.k] = xfx.was, xfx.on = 0;
 }
+static void fx_clear(void);
 static void all_off(void)
 {
+    fx_clear();
     fx_back();
     x_held = x_due = 0;
     uint32_t t, i;
@@ -172,11 +174,11 @@ static void all_off(void)
 #endif
 static volatile uint32_t q_ev[16];
 static volatile uint32_t q_w, q_r;
-static void key_event(uint32_t t, uint32_t note, uint32_t on)
+static void key_event(uint32_t t, uint32_t note, uint32_t on, uint32_t k)
 {
     if (q_w - q_r >= 16u)
         return;
-    q_ev[q_w % 16u] = note | t << 8 | on << 16;
+    q_ev[q_w % 16u] = note | t << 8 | on << 16 | k << 17;
     APP_BARRIER();
     q_w++;
 }
@@ -302,6 +304,122 @@ static void play(uint32_t t, uint32_t note, uint32_t on)
     }
     on ? note_on(t, note, 0) : note_off(t, note, 0);
 }
+/* Each key has a fixed effect (k % 8) and variation (k / 8). Plays with the sequencer stopped too. */
+enum { FX_PLAIN, FX_HOLD, FX_UP, FX_DOWN, FX_STUTTER, FX_ECHO, FX_FIFTH, FX_SHORT };
+#define FX_N 64u
+typedef struct { uint32_t when; uint8_t t, note, on, k; } fxev_t;
+static fxev_t fxq[FX_N];
+static uint32_t fxq_n;
+static uint8_t fx_nn[NKEYS], fx_tr[NKEYS], fx_nt[NKEYS][4];
+static void fx_clear(void)
+{
+    uint32_t k;
+    fxq_n = 0;
+    for (k = 0; k < NKEYS; k++)
+        fx_nn[k] = 0;
+}
+static uint32_t fx_clip(int32_t v) { return v < 0 ? 0u : v > 127 ? 127u : (uint32_t)v; }
+static uint32_t in_scale(uint32_t note, uint32_t m) { return m >> ((uint32_t)((int32_t)note - 29 - key_off() + 120) % 12u) & 1u; }
+static uint32_t scale_up(uint32_t note, uint32_t n)
+{
+    uint32_t m = snap_mask();
+    while (n && note < 127u)
+        if (in_scale(++note, m))
+            n--;
+    return note;
+}
+static void fx_sched(uint32_t k, uint32_t t, uint32_t note, uint32_t on, uint32_t when)
+{
+    fxev_t e = {when, (uint8_t)t, (uint8_t)note, (uint8_t)on, (uint8_t)k};
+    if (fxq_n < FX_N)
+        fxq[fxq_n++] = e;
+}
+static void fx_run(uint32_t n)
+{
+    uint32_t i, m = 0;
+    for (i = 0; i < fxq_n; i++) {
+        fxev_t e = fxq[i];
+        if (e.when > n) {
+            e.when -= n;
+            fxq[m++] = e;
+        } else if (e.on)
+            note_on(e.t, e.note, 0);
+        else
+            note_off(e.t, e.note, 0);
+    }
+    fxq_n = m;
+}
+static void fx_release(uint32_t k)
+{
+    uint32_t i, m = 0, j;
+    for (i = 0; i < fxq_n; i++)
+        if (fxq[i].k != k)
+            fxq[m++] = fxq[i];
+    fxq_n = m;
+    if (fx_nn[k]) {
+        play(fx_tr[k], fx_nt[k][0], 0);
+        for (j = 1; j < fx_nn[k]; j++)
+            note_off(fx_tr[k], fx_nt[k][j], 0);
+        fx_nn[k] = 0;
+    }
+}
+static void fx_start(uint32_t t, uint32_t note, uint32_t k)
+{
+    static const uint8_t ARP[2][4] = {{0, 1, 2, 3}, {0, 1, 2, 1}};
+    uint32_t fx = k % 8u, var = k / 8u, st = 661500u / bpm, p = 2u * st, i, j, nb = 1, imm = 1;
+    int32_t sh = fx == FX_UP ? 12 : fx == FX_DOWN ? -12 : fx == FX_FIFTH ? 7 : 0;
+    uint32_t b[4];
+    b[0] = fx_clip((int32_t)note + sh);
+    if (t != T_DRUMS && var) {
+        b[1] = fx_clip((int32_t)scale_up(note, 2u) + sh);
+        b[2] = fx_clip((int32_t)scale_up(note, 4u) + sh);
+        b[3] = fx_clip((int32_t)note + 12 + sh);
+        nb = var == 1u ? 3u : 4u;
+        imm = var == 1u ? 3u : 1u;
+    }
+    fx_tr[k] = (uint8_t)t;
+    fx_nn[k] = (uint8_t)nb;
+    for (i = 0; i < nb; i++)
+        fx_nt[k][i] = (uint8_t)b[i];
+    play(t, b[0], 1);
+    for (i = 1; i < imm; i++)
+        note_on(t, b[i], 0);
+    if (t != T_DRUMS && var >= 2u) {
+        for (j = 1; j < 12u; j++) {
+            fx_sched(k, t, b[ARP[var - 2u][(j - 1u) % 4u]], 0, j * p);
+            fx_sched(k, t, b[ARP[var - 2u][j % 4u]], 1, j * p);
+        }
+        fx_sched(k, t, b[ARP[var - 2u][3]], 0, 12u * p);
+    }
+    if (fx == FX_STUTTER)
+        for (j = 1; j <= 8u; j++) {
+            fx_sched(k, t, b[0], 1, j * st);
+            fx_sched(k, t, b[0], 0, j * st + st / 2u);
+        }
+    if (fx == FX_ECHO)
+        for (j = 1; j <= 4u; j++) {
+            fx_sched(k, t, b[0], 1, 2u * j * st);
+            fx_sched(k, t, b[0], 0, 2u * j * st + st / 2u);
+        }
+    if (fx == FX_SHORT)
+        fx_sched(k, t, b[0], 0, st);
+    if (t == T_DRUMS)
+        for (j = 1; j <= var; j++)
+            fx_sched(k, t, b[0], 1, j * p);
+}
+static void fx_key(uint32_t t, uint32_t note, uint32_t on, uint32_t k)
+{
+    if (!on) {
+        if (k % 8u != FX_HOLD)
+            fx_release(k);
+        return;
+    }
+    if (fx_nn[k])
+        fx_release(k);
+    else
+        fx_start(t, note, k);
+}
+
 static void arp_run(uint32_t n)
 {
     uint32_t t, i;
@@ -413,9 +531,9 @@ static void events_in(void)
         APP_BARRIER();
         uint32_t e = q_ev[q_r % 16u];
         if (((e >> 8) & 0xFFu) == 15u)
-            trick(e & 0xFFu, e >> 16);
+            trick(e & 0xFFu, (e >> 16) & 1u);
         else
-            play((e >> 8) & 0xFFu, e & 0xFFu, e >> 16);
+            fx_key((e >> 8) & 0xFFu, e & 0xFFu, (e >> 16) & 1u, (e >> 17) & 0x1Fu);
     }
     while (plat_midi_in(&pkt, &port)) {
         uint32_t st = (pkt >> 8) & 0xF0u, ch = (pkt >> 8) & 0x0Fu, d1 = (pkt >> 16) & 0x7Fu, d2 = pkt >> 24;
@@ -1070,6 +1188,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
     float sp[NT], mv[NT], dg, sd[NT], sr_[NT], bd[NT], br[NT], pump;
     int on2;
     events_in();
+    fx_run(n);
     plat_usb_audio_full(plat_usb_audio_rec() ? 2 : 0);
     if (host_left) {
         host_left = host_left > n ? host_left - n : 0u;
@@ -1446,7 +1565,7 @@ static void input(void)
                     if (XKEY[i] == k)
                         key_x[k] = (uint8_t)(i + 1u);
             if (key_x[k]) {
-                key_event(15u, key_x[k] - 1u, !!(keys & bit));
+                key_event(15u, key_x[k] - 1u, !!(keys & bit), 0u);
                 if (!(keys & bit))
                     key_x[k] = 0;
                 continue;
@@ -1463,12 +1582,7 @@ static void input(void)
         }
         {
             uint32_t on = !!(keys & bit);
-            if (key_track[k] == T_DRONE) {
-                if (!on)
-                    continue;
-                on = !(vd[0].gate && !vd[0].gen && vd[0].note == key_note[k]);
-            }
-            key_event(key_track[k], key_note[k], on);
+            key_event(key_track[k], key_note[k], on, k);
             send_note(key_track[k], key_note[k], on);
         }
     }
