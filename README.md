@@ -11,8 +11,8 @@ four synth tracks and a drum machine that play by themselves or under your hands
   <img src="https://img.shields.io/badge/hardware-M--VAVE%20FM--1-555" alt="Hardware: M-VAVE FM-1">
 </p>
 
-<p align="center"><b>New in 1.0.0:</b> the first release, for the FM-1 and as a Vibe for VIBE FM ·
-<a href="https://github.com/sog-maker/halation/releases/tag/v1.0.0">the release notes</a></p>
+<p align="center"><b>New in 1.1.0:</b> every key has its own fixed effect and chord or arpeggio, also with the sequencer stopped ·
+<a href="https://github.com/sog-maker/halation/releases/tag/v1.1.0">the release notes</a></p>
 
 <p align="center"><b>New to HALATION?</b> Read the <a href="#controls">controls</a>, keep the <a href="docs/cheatsheet/HALATION-Cheat-Sheet.pdf">cheat sheet</a> (<a href="docs/cheatsheet/HALATION-Cheat-Sheet-DE.pdf">Deutsch</a>) next to the unit, and follow the <a href="INSTALL.md">installation</a>.<br>
 <b>In a DAW:</b> <a href="#vibe-fm">VIBE FM</a> runs the same instrument as a Vibe, and follows the DAW's transport.</p>
@@ -29,13 +29,13 @@ Custom firmware, at your own risk; the way back is below.
 
 Installing replaces the firmware on your FM-1 and can overwrite data saved on it. Back up what you want to keep.
 
-**Download** `halation-1.0.0.fwsc` from the latest release and check it against `SHA256SUMS`.
+**Download** `halation-1.1.0.fwsc` from the latest release and check it against `SHA256SUMS`.
 
 **With Python 3:**
 
     git clone --recursive https://github.com/charlesvestal/fm1-base
     pip install mido python-rtmidi
-    python fm1-base/tools/fm1_install.py halation-1.0.0.fwsc
+    python fm1-base/tools/fm1_install.py halation-1.1.0.fwsc
 
 **Connecting:** connect the FM-1 by USB and close programs that use its MIDI port. Do not unplug it until the installer reports that it is done.
 
@@ -84,7 +84,29 @@ Step by step: [INSTALL.md](INSTALL.md) · [Deutsch](INSTALL.de.md).
 | ARP | On, Rate, Octaves, Order | Hat density, Rolls, Stutter, Swing |
 | EDIT | Pattern, Chords, Random, Variation | the same, for the whole generator |
 
-The stabs are latched: a key starts the chord, the same key stops it.
+### Keys
+
+Each of the 27 keys, from the lowest (F3, key 1) to the highest (G5, key 27), has a fixed effect and a fixed variation. They also play with the sequencer stopped; with PLAY running they add to the pattern.
+
+| Keys | Variation |
+| --- | --- |
+| 1 to 8 | one note |
+| 9 to 16 | chord: the note with the third and fifth of the scale |
+| 17 to 24 | arpeggio up, four notes |
+| 25 to 27 | arpeggio up and down, four notes |
+
+The effect repeats every eight keys:
+
+| Keys | Effect |
+| --- | --- |
+| 1, 9, 17, 25 | the note, sounding while the key is held |
+| 2, 10, 18, 26 | latch: the first press starts it, the next press stops it |
+| 3, 11, 19, 27 | one octave up |
+| 4, 12, 20 | one octave down |
+| 5, 13, 21 | stutter, while held |
+| 6, 14, 22 | echo, while held |
+| 7, 15, 23 | a fifth up |
+| 8, 16, 24 | short: the note ends after a sixteenth |
 
 ### Pads 9 to 16
 

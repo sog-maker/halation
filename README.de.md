@@ -9,8 +9,8 @@ vier Synth-Spuren und eine Drum-Maschine, die von selbst oder unter deinen Händ
   <img src="https://img.shields.io/badge/Hardware-M--VAVE%20FM--1-555" alt="Hardware: M-VAVE FM-1">
 </p>
 
-<p align="center"><b>Neu in 1.0.0:</b> die erste Veröffentlichung, für den FM-1 und als Vibe für VIBE FM ·
-<a href="https://github.com/sog-maker/halation/releases/tag/v1.0.0">die Versionshinweise</a></p>
+<p align="center"><b>Neu in 1.1.0:</b> jede Taste hat einen festen Effekt und einen festen Akkord oder ein Arpeggio, auch bei gestopptem Sequenzer ·
+<a href="https://github.com/sog-maker/halation/releases/tag/v1.1.0">die Versionshinweise</a></p>
 
 <p align="center"><b>Neu bei HALATION?</b> Lies die <a href="#bedienung">Bedienung</a>, lege den <a href="docs/cheatsheet/HALATION-Cheat-Sheet-DE.pdf">Spickzettel</a> (<a href="docs/cheatsheet/HALATION-Cheat-Sheet.pdf">English</a>) neben das Gerät und folge der <a href="INSTALL.de.md">Installation</a>.<br>
 <b>In der DAW:</b> <a href="#vibe-fm">VIBE FM</a> spielt dasselbe Instrument als Vibe und folgt dem Transport der DAW.</p>
@@ -27,13 +27,13 @@ Eigene Firmware, auf eigenes Risiko; der Weg zurück steht unten.
 
 Die Installation ersetzt die Firmware auf dem FM-1 und kann gespeicherte Daten überschreiben. Sichere, was du behalten willst.
 
-**Herunterladen:** `halation-1.0.0.fwsc` aus dem neuesten Release laden und mit `SHA256SUMS` prüfen.
+**Herunterladen:** `halation-1.1.0.fwsc` aus dem neuesten Release laden und mit `SHA256SUMS` prüfen.
 
 **Mit Python 3:**
 
     git clone --recursive https://github.com/charlesvestal/fm1-base
     pip install mido python-rtmidi
-    python fm1-base/tools/fm1_install.py halation-1.0.0.fwsc
+    python fm1-base/tools/fm1_install.py halation-1.1.0.fwsc
 
 **Anschließen:** FM-1 per USB verbinden und Programme schließen, die seinen MIDI-Port benutzen. Nicht abziehen, bis das Installationsprogramm „done“ meldet.
 
@@ -82,7 +82,29 @@ Schritt für Schritt: [INSTALL.de.md](INSTALL.de.md) · [English](INSTALL.md).
 | ARP | An, Rate, Octaves, Order | Hat-Dichte, Rolls, Stutter, Swing |
 | EDIT | Pattern, Chords, Random, Variation | dasselbe, für den ganzen Generator |
 
-Die Stabs rasten ein: eine Taste startet den Akkord, dieselbe Taste stoppt ihn.
+### Tasten
+
+Jede der 27 Tasten, von der tiefsten (F3, Taste 1) bis zur höchsten (G5, Taste 27), hat einen festen Effekt und eine feste Variante. Sie spielen auch bei gestopptem Sequenzer; läuft PLAY, kommen sie zum Pattern dazu.
+
+| Tasten | Variante |
+| --- | --- |
+| 1 bis 8 | ein Ton |
+| 9 bis 16 | Akkord: der Ton mit Terz und Quinte der Skala |
+| 17 bis 24 | Arpeggio aufwärts, vier Töne |
+| 25 bis 27 | Arpeggio auf und ab, vier Töne |
+
+Der Effekt wiederholt sich alle acht Tasten:
+
+| Tasten | Effekt |
+| --- | --- |
+| 1, 9, 17, 25 | der Ton, solange die Taste gehalten wird |
+| 2, 10, 18, 26 | Rasten: der erste Druck startet, der nächste stoppt |
+| 3, 11, 19, 27 | eine Oktave höher |
+| 4, 12, 20 | eine Oktave tiefer |
+| 5, 13, 21 | Stutter, solange gehalten |
+| 6, 14, 22 | Echo, solange gehalten |
+| 7, 15, 23 | eine Quinte höher |
+| 8, 16, 24 | kurz: der Ton endet nach einem Sechzehntel |
 
 ### Pads 9 bis 16
 
