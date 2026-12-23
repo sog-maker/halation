@@ -221,7 +221,7 @@ static const uint16_t BASS_PAT[2][NBASS] = {
     {0x0481, 0x4409, 0x0841, 0x2401, 0x4891, 0x0401, 0x8449, 0x1221, 0x4081, 0x0C09, 0x2105, 0x4901},
     {0x0401, 0x0405, 0x0C01, 0x0421, 0x2401, 0x0481, 0x8401, 0x0441, 0x2405, 0x0C05, 0x0409, 0x4421}};
 static uint32_t bass_pat;
-static int8_t motif[16];
+static int8_t motif[64];
 static uint32_t hat_every, hat_left;
 
 typedef struct {
@@ -304,7 +304,7 @@ static void play(uint32_t t, uint32_t note, uint32_t on)
     }
     on ? note_on(t, note, 0) : note_off(t, note, 0);
 }
-/* Each key has a fixed effect (k % 8) and variation (k / 8). Plays with the sequencer stopped too. */
+
 enum { FX_PLAIN, FX_HOLD, FX_UP, FX_DOWN, FX_STUTTER, FX_ECHO, FX_FIFTH, FX_SHORT };
 #define FX_N 64u
 typedef struct { uint32_t when; uint8_t t, note, on, k; } fxev_t;
@@ -595,6 +595,42 @@ static void gen_on(uint32_t t, uint32_t note)
 }
 static const uint8_t MOTIF[4] = {0, 1, 2, 4};
 static int8_t motif_step(uint32_t s) { return rnd(&g_rand) % 10u < (s % 2u ? 0u : 3u) ? (int8_t)MOTIF[rnd(&g_rand) % 4u] : -1; }
+
+static void new_motif(void)
+{
+    uint32_t k;
+    for (k = 0; k < 16u; k++)
+        motif[k] = motif_step(k);
+    for (k = 0; k < 16u; k++) {
+        int8_t m = motif[k];
+        motif[16u + k] = m;
+        motif[32u + k] = m < 0 ? -1 : (int8_t)(m + 2);
+        motif[48u + k] = k < 8u ? m : (rnd(&g_rand) % 2u ? (int8_t)MOTIF[rnd(&g_rand) % 4u] : -1);
+    }
+    for (k = 0; k < 3u; k++) {
+        uint32_t i = 16u + rnd(&g_rand) % 16u, j = 32u + rnd(&g_rand) % 16u;
+        motif[i] = motif_step(i);
+        motif[j] = motif_step(j);
+    }
+}
+
+static uint32_t density(uint32_t hit, uint32_t s, uint32_t d, uint32_t add)
+{
+    static const uint8_t R[16] = {0, 8, 4, 12, 2, 10, 6, 14, 1, 9, 5, 13, 3, 11, 7, 15};
+    if (d < 50u)
+        return hit && R[s] * 50u < d * 16u;
+    return hit || R[s] * 50u < (d - 50u) * add;
+}
+#define D_KICK ((uint32_t)tk[T_DRUMS][PG_ENV - 1][0])
+#define D_CLAP ((uint32_t)tk[T_DRUMS][PG_ENV - 1][1])
+#define D_HAT ((uint32_t)tk[T_DRUMS][PG_ARP - 1][0])
+#define D_OPEN ((uint32_t)tk[T_DRUMS][PG_ENV - 1][3])
+#ifdef PLAT_HOST
+static uint32_t n_kick, n_clap, n_hat, n_open;
+#define HIT(c) ((c)++)
+#else
+#define HIT(c) ((void)0)
+#endif
 static void style_sync(void)
 {
     uint32_t want = pre[T_DRUMS].p[0] > 50;
@@ -610,20 +646,21 @@ static uint32_t stab_pat, stab_pos, stab_hits;
 static int32_t stab_dir;
 static volatile uint32_t stut_every, stut_left;
 static float pump_env;
-static void chord(void)
+static void chord(uint32_t bar)
 {
+    static const uint8_t V[4][3] = {{0, 4, 9}, {0, 4, 8}, {2, 7, 11}, {0, 3, 7}};
     if (degree(g_root + 4u, 0u) != degree(g_root, 0u) + 7u)
         g_root = 0u;
     gen_off(T_PAD);
-    gen_on(T_PAD, degree(g_root, 41u));
-    gen_on(T_PAD, degree(g_root + 4u, 41u));
-    gen_on(T_PAD, degree(g_root + 9u, 41u));
+    gen_on(T_PAD, degree(g_root + V[bar][0], 41u));
+    gen_on(T_PAD, degree(g_root + V[bar][1], 41u));
+    gen_on(T_PAD, degree(g_root + V[bar][2], 41u));
 }
 static void generate(uint32_t n)
 {
     static const uint8_t ROOTS[6] = {0, 1, 0, 6, 3, 0};
     static const uint8_t PROG[5][4] = {{0, 0, 0, 0}, {0, 1, 0, 6}, {0, 5, 2, 6}, {0, 3, 5, 3}, {0, 2, 3, 5}};
-    static struct { uint32_t bass, stab, kit; int8_t motif[16]; } last;
+    static struct { uint32_t bass, stab, kit; int8_t motif[64]; } last;
     static uint32_t have_last;
     uint32_t s, k, step;
     if (!playing) {
@@ -672,21 +709,19 @@ static void generate(uint32_t n)
         if (!step || edit[3]) {
             kit = step ? (kit + 1u + rnd(&g_rand) % (NKIT - 1u)) % NKIT : 0u;
             bass_pat = BASS_PAT[style][rnd(&g_rand) % NBASS];
-            for (k = 0; k < 16u; k++)
-                motif[k] = motif_step(k);
+            new_motif();
             stab_pat = STAB_PAT[rnd(&g_rand) % 6u];
         }
-        chord();
+        chord(0u);
     } else if (s == 0u) {
         uint32_t v = edit[3], steps = v >= 50u ? 1u + (v - 50u) / 7u : rnd(&g_rand) % 50u < v;
         if (kit_due) {
             kit = (kit + 1u + rnd(&g_rand) % (NKIT - 1u)) % NKIT;
             bass_pat = BASS_PAT[style][rnd(&g_rand) % NBASS];
         }
-        if (key_due)
-            chord();
+        chord(step / 16u % 4u);
         for (; steps; steps--) {
-            k = rnd(&g_rand) % 16u;
+            k = step / 16u % 4u * 16u + rnd(&g_rand) % 16u;
             motif[k] = motif_step(k);
         }
         if (v > 75u && rnd(&g_rand) % 100u < v - 75u)
@@ -699,8 +734,7 @@ static void generate(uint32_t n)
             kit = (kit + 1u + rnd(&g_rand) % (NKIT - 1u)) % NKIT;
             bass_pat = BASS_PAT[style][rnd(&g_rand) % NBASS];
             stab_pat = STAB_PAT[rnd(&g_rand) % 6u];
-            for (k = 0; k < 16u; k++)
-                motif[k] = motif_step(k);
+            new_motif();
         } else if (have_last) {
             bass_pat = last.bass, stab_pat = last.stab, kit = last.kit, have_last = 0;
             __builtin_memcpy(motif, last.motif, sizeof motif);
@@ -708,7 +742,7 @@ static void generate(uint32_t n)
         roll_due = 0;
     }
     if (x_due) {
-        static struct { uint32_t bass; int8_t motif[16]; } was;
+        static struct { uint32_t bass; int8_t motif[64]; } was;
         static uint32_t have_was;
         uint32_t due = x_due;
         x_due = 0;
@@ -726,8 +760,7 @@ static void generate(uint32_t n)
                     bass_pat = BASS_PAT[style][rnd(&g_rand) % NBASS];
             }
             if (due & 1u << X_MOTIF)
-                for (k = 0; k < 16u; k++)
-                    motif[k] = motif_step(k);
+                new_motif();
             if (due & 1u << X_HATS)
                 hat_mask = hat_alt = (rnd(&g_rand) & 0xFFFFu) | 0x1111u;
         }
@@ -735,15 +768,27 @@ static void generate(uint32_t n)
     if (edit[0]) {
         bass_pat = BASS_PAT[style][(edit[0] - 1u) % NBASS];
         stab_pat = STAB_PAT[(edit[0] - 1u) % 6u];
+        kit = (edit[0] - 1u) % NKIT;
     }
     if (s == 0u)
         kit_due = key_due = 0;
-    if (bass_pat >> s & 1u) {
+    uint32_t bar = step / 16u % 4u, kick = bass_pat;
+    if (bar == 1u)
+        kick ^= 1u << 14;
+    else if (bar == 2u)
+        kick = (kick & 0x00FFu) | (BASS_PAT[style][(kit + 5u) % NBASS] & 0xFF00u);
+    else if (bar == 3u)
+        kick |= 1u << 10 | 1u << 14;
+    if (density(kick >> s & 1u, s, D_KICK, 6u)) {
+        HIT(n_kick);
         gen_off(T_BASS);
         gen_on(T_BASS, degree(g_root + (s > 9u && rnd(&g_rand) % 3u == 0u ? 7u : 0u), 29u));
     }
     gen_off(T_DRONE);
-    if (stab_pat >> s & 1u && !(vd[0].gate && !vd[0].gen)) {
+    uint32_t stabs = stab_pat;
+    if (bar >= 2u)
+        stabs = ((stab_pat << 2 | stab_pat >> 14) & 0xFFFFu) | (bar == 3u ? stab_pat : 0u);
+    if (stabs >> s & 1u && !(vd[0].gate && !vd[0].gen)) {
         const volatile int8_t *a = tk[T_DRONE][PG_ARP - 1];
         uint32_t deg = 0;
         if (a[0]) {
@@ -758,17 +803,18 @@ static void generate(uint32_t n)
         gen_on(T_DRONE, degree(g_root + deg, g_root > 4u ? 29u : 41u));
     }
     {
-        int32_t m = motif[s];
+        uint32_t at = step % 64u, bar0 = at - s;
+        int32_t m = motif[at];
         uint32_t up = 0, v = x_held & 1u << X_STUTTER ? V_STUTTER : x_held & 1u << X_SCATTER ? V_SCATTER
                              : x_held & 1u << X_OCTAVES ? V_OCTAVE : var;
         if (v == V_STUTTER) {
-            for (k = 0; k < 15u && motif[k] < 0; k++)
+            for (k = 0; k < 15u && motif[bar0 + k] < 0; k++)
                 ;
-            m = motif[k] < 0 ? 0 : motif[k];
+            m = motif[bar0 + k] < 0 ? 0 : motif[bar0 + k];
         } else if (v == V_REVERSE) {
-            m = motif[15u - s];
+            m = motif[bar0 + 15u - s];
         } else if (v == V_HALF) {
-            m = s % 2u ? -1 : motif[step / 2u % 16u];
+            m = s % 2u ? -1 : motif[step / 2u % 64u];
         } else if (v == V_OCTAVE) {
             up = rnd(&g_rand) % 2u ? 7u : 14u;
         } else if (v == V_SCATTER) {
@@ -781,49 +827,53 @@ static void generate(uint32_t n)
     }
     if (step % 64u >= 56u) {
         if (s % 4u == 0u) {
-            hat_every = step % 64u >= 60u ? step_len / 3u : step_len / 2u;
+            hat_every = !D_HAT ? 0u : step % 64u >= 60u ? step_len / 3u : step_len / 2u;
             hat_left = 0;
         }
-        if (step % 64u == 62u || step % 64u == 63u)
+        if ((step % 64u == 62u || step % 64u == 63u) && D_CLAP)
             clap_env = 0.7f;
     } else {
         if (s == 0u) {
             hat_mask = hat_alt ? hat_alt : KIT[style][kit].hats;
+            if (!hat_alt && bar == 2u)
+                hat_mask = (hat_mask & 0x00FFu) | (KIT[style][(kit + 1u) % NKIT].hats & 0xFF00u);
+            else if (!hat_alt && bar == 3u && hat_mask)
+                hat_mask |= 0x5000u;
             if (hat_mask && step % 64u && edit[3])
                 hat_mask ^= 1u << (1u + rnd(&g_rand) % 15u);
             ghost = rnd(&g_rand) % 3u ? 16u : (rnd(&g_rand) % 2u ? 3u : 14u);
         }
         if (s % 4u == 0u) {
             uint32_t r = rnd(&g_rand) % 10u, d = (uint32_t)tk[T_DRUMS][PG_ARP - 1][1];
-            hat_every = r < KIT[style][kit].rolls * d / 50u + (d > 50u ? (d - 50u) / 10u : 0u) ? (r % 2u ? step_len * 2u / 3u : step_len / 2u)
+            hat_every = !D_HAT ? 0u : r < KIT[style][kit].rolls * d / 50u + (d > 50u ? (d - 50u) / 10u : 0u) ? (r % 2u ? step_len * 2u / 3u : step_len / 2u)
                         : hat_mask ? 0u : step_len * 4u / 3u;
             hat_left = 0;
         }
-        if (!hat_every) {
-            uint32_t d = (uint32_t)tk[T_DRUMS][PG_ARP - 1][0], hit = hat_mask >> s & 1u;
-            if (hit && d < 50u && rnd(&g_rand) % 50u >= d)
-                hit = 0;
-            if (hit)
-                hat_env = s % 4u ? 0.7f : 1.0f;
-            else if (d > 50u && rnd(&g_rand) % 50u < d - 50u)
-                hat_env = 0.5f;
+        if (!hat_every && density(hat_mask >> s & 1u, s, D_HAT, 16u)) {
+            hat_env = !(hat_mask >> s & 1u) ? 0.5f : s % 4u ? 0.7f : 1.0f;
+            HIT(n_hat);
         }
-        if (s == ghost)
+        if (s == ghost && D_CLAP)
             clap_env = 0.3f;
     }
-    if (KIT[style][kit].clap >> s & 1u)
-        clap_env = s == 8u && !style ? 1.0f : style && (s == 4u || s == 12u) ? 1.0f : 0.45f;
-    if (s == KIT[style][kit].open)
-        open_env = 1.0f;
+    {
+        uint32_t c = KIT[style][kit].clap >> s & 1u;
+        if (density(c || (bar == 3u && s == 14u), s, D_CLAP, 6u)) {
+            clap_env = c ? s == 8u && !style ? 1.0f : style && (s == 4u || s == 12u) ? 1.0f : 0.45f : 0.35f;
+            HIT(n_clap);
+        }
+        if (density(s == KIT[style][kit].open || (bar == 2u && s == 14u), (s + 2u) % 16u, D_OPEN, 4u)) {
+            open_env = 1.0f;
+            HIT(n_open);
+        }
+    }
 }
 
 static uint32_t noise = 0x2F6Eu;
 static float hat_lp, hat_top, clap_lp, clap_hp, beat_gain;
 static void render_beat(float *out, uint32_t n)
 {
-    float cdec = 1.0f - (1.0f - KIT[style][kit].cdec) * env_mul(T_DRUMS, 1);
-    float hdec = 1.0f - (1.0f - KIT[style][kit].hdec) * env_mul(T_DRUMS, 2);
-    float odec = 1.0f - 0.00012f * env_mul(T_DRUMS, 3);
+    float cdec = KIT[style][kit].cdec, hdec = KIT[style][kit].hdec, odec = 1.0f - 0.00012f;
     float hats = (float)pre[T_DRUMS].p[2] * 0.013f, claps = (float)pre[T_DRUMS].p[3] * 0.013f;
     uint32_t i;
     for (i = 0; i < n; i++) {
@@ -878,7 +928,7 @@ static void render_bass(float *out, uint32_t n)
     uint32_t i;
     bass_pitch += ((float)v->note - bass_pitch) * 0.12f;
     inc = note_inc(bass_pitch, SR) * (1.0f + 3.0f * bass_kick) * lfo_p[T_BASS];
-    bass_kick *= 1.0f - 0.38f * fm_minf(env_mul(T_DRUMS, 0), 2.6f);
+    bass_kick *= 1.0f - 0.38f;
     res = (float)p->p[P_COL] * 0.035f;
     cut = 30.0f * fm_exp2f((float)p->p[P_CUT] * 0.08f);
     cut = fm_minf(cut * fm_exp2f((float)p->p[P_TIME] * 0.05f * bass_fenv) * lfo_m[T_BASS], 14000.0f);
@@ -1218,6 +1268,9 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
             lfo_a[i] = o[3] == 1 ? 1.0f - d * (0.5f - 0.5f * w) : 1.0f;
             lfo_p[i] = o[3] == 2 ? fm_exp2f(d * w * (1.0f / 6.0f)) : 1.0f;
         }
+        if (i == T_DRUMS && o[3] == 0)
+            lfo_m[i] = fm_exp2f((float)o[1] * 0.03f * (((o[2] == 1 ? 4.0f * fm_fabsf(lfo_ph[i] - 0.5f) - 1.0f : o[2] == 2 ? (lfo_ph[i] < 0.5f ? 1.0f : -1.0f)
+                          : o[2] == 3 ? lfo_hold[i] : fm_sinf(lfo_ph[i] * 6.2831853f))) - 1.0f));
         mv[i] = (float)vol[i] * 0.0125f * lfo_a[i];
 
         sd[i] = sp[i] * pre[i].dly * (float)f[2] * 0.02f;
@@ -1298,7 +1351,8 @@ void app_panic(void)
             VOICES[t][i].on = VOICES[t][i].gate = 0, VOICES[t][i].env = 0.0f;
 }
 
-#define SAVE_MAGIC 0x36534D46u
+#define SAVE_MAGIC 0x37534D46u
+#define SAVE_MAGIC6 0x36534D46u
 #define SAVE_MAGIC5 0x35534D46u
 #define SAVE_MAGIC4 0x34534D46u
 #define SAVE_MAGIC3 0x33534D46u
@@ -1344,7 +1398,7 @@ static int load_slot(void)
 {
     const save_t *s = &bank.slot[slot];
     uint32_t i, k;
-    if (s->magic != SAVE_MAGIC && s->magic != SAVE_MAGIC5 && s->magic != SAVE_MAGIC4 && s->magic != SAVE_MAGIC3 && s->magic != SAVE_MAGIC2)
+    if (s->magic != SAVE_MAGIC && s->magic != SAVE_MAGIC6 && s->magic != SAVE_MAGIC5 && s->magic != SAVE_MAGIC4 && s->magic != SAVE_MAGIC3 && s->magic != SAVE_MAGIC2)
         return 0;
     if (s->magic != SAVE_MAGIC2) {
         key_idx = s->key % 12u;
@@ -1370,7 +1424,7 @@ static int load_slot(void)
                 int32_t v = (&s->tk[i][0][0])[k];
                 (&tk[i][0][0])[k] = (int8_t)(v < 0 ? 0 : v > 100 ? 100 : v);
             }
-        if (s->magic != SAVE_MAGIC) {
+        if (s->magic != SAVE_MAGIC && s->magic != SAVE_MAGIC6) {
             if (i == T_DRUMS) {
                 tk[i][PG_ENV - 1][2] = tk[i][PG_ENV - 1][3] = tk[i][PG_ENV - 1][1];
                 tk[i][PG_ENV - 1][0] = 50;
@@ -1382,11 +1436,13 @@ static int load_slot(void)
             }
         }
     }
-    if (s->magic != SAVE_MAGIC && s->magic != SAVE_MAGIC5) {
+    if (s->magic != SAVE_MAGIC && s->magic != SAVE_MAGIC6 && s->magic != SAVE_MAGIC5) {
         tk[T_DRUMS][0][0] = (int8_t)(s->magic == SAVE_MAGIC4 ? pre[T_DRUMS].p[2] : 15);
         tk[T_DRUMS][0][1] = (int8_t)(s->magic == SAVE_MAGIC4 ? pre[T_DRUMS].p[3] : 0);
         pre[T_DRUMS].p[2] = 50, pre[T_DRUMS].p[3] = 77;
     }
+    if (s->magic != SAVE_MAGIC)
+        tk[T_DRUMS][PG_ENV - 1][0] = tk[T_DRUMS][PG_ENV - 1][1] = tk[T_DRUMS][PG_ENV - 1][3] = 50;
     style = pre[T_DRUMS].p[0] > 50;
     kit_due = key_due = 1;
     return 1;
@@ -1451,7 +1507,13 @@ static uint32_t page_idx(uint32_t k)
     static const uint8_t ENV_AT[4] = {0, 2, 3, 1};
     return page == PG_ENV && track != T_DRUMS ? ENV_AT[k] : k;
 }
-static int32_t page_get(uint32_t k) { return page == PG_EDIT ? edit[k] : tk[track][page - 1u][page_idx(k)]; }
+static volatile int8_t *page_knob(uint32_t k)
+{
+    if (page == PG_ENV && track == T_DRUMS && k == 2u)
+        return &tk[T_DRUMS][PG_ARP - 1][0];
+    return &tk[track][page - 1u][page_idx(k)];
+}
+static int32_t page_get(uint32_t k) { return page == PG_EDIT ? edit[k] : *page_knob(k); }
 
 static uint32_t page_choices(uint32_t k)
 {
@@ -1500,7 +1562,7 @@ static void page_turn(uint32_t k, int32_t e)
         v = v + d < 0 ? 0 : v + d >= n ? n - 1 : v + d;
     else
         v = v + e * 2 < 0 ? 0 : v + e * 2 > 100 ? 100 : v + e * 2;
-    tk[track][page - 1u][page_idx(k)] = (int8_t)v;
+    *page_knob(k) = (int8_t)v;
 }
 static uint8_t key_note[NKEYS], key_track[NKEYS];
 static int32_t octave;
@@ -1767,7 +1829,15 @@ int app_expect(const char *what, int *got)
     for (t = 0; t < NT; t++)
         for (i = 0; i < NV[t]; i++)
             v += VOICES[t][i].gate;
-    if (!strcmp(what, "gates"))
+    if (!strcmp(what, "kicks"))
+        *got = (int)n_kick, n_kick = 0;
+    else if (!strcmp(what, "claps"))
+        *got = (int)n_clap, n_clap = 0;
+    else if (!strcmp(what, "hats"))
+        *got = (int)n_hat, n_hat = 0;
+    else if (!strcmp(what, "opens"))
+        *got = (int)n_open, n_open = 0;
+    else if (!strcmp(what, "gates"))
         *got = (int)v;
     else if (!strcmp(what, "track"))
         *got = (int)track;

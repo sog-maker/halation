@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0
+
+- Drums: on the ENV page, Kick, Clap, Hat and Open hat now set how full each part is (50: as written, 0: silent), not how long it sounds.
+- Drums: the filter LFO sweeps far enough to be heard.
+- Drums: EDIT Pattern now keeps the drum pattern too.
+- Patterns are four bars long: the bass drum, hats, claps and stabs change from bar to bar, the pad has a voicing of its own in each bar, and the melody answers itself.
+
 ## 1.1.1
 
 The VIBE FM version has the same key effects as the FM-1: notes F3 to G5 play the fixed effect and variation of keys 1 to 27. The FM-1 package is unchanged from 1.1.0.

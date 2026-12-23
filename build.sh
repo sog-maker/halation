@@ -7,4 +7,4 @@ if [ ! -d fm1-base ]; then
     git -C fm1-base submodule update --init
     git -C fm1-base apply ../app/base.patch
 fi
-python3 fm1-base/tools/build.py app --release 1.1.0
+python3 fm1-base/tools/build.py app --release 1.2.0
