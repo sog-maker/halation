@@ -5,5 +5,6 @@
     "groove"
   ],
   "image": "docs/img/logo.png",
-  "color": "#FF6A2A"
+  "color": "#FF6A2A",
+  "verify": "hub-7ebc304d"
 }
