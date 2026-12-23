@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+
+The FM-1 package has a new identity (FM-1_271...), because the old one lay in a range another firmware uses. Nothing else changes.
+
 ## 1.2.0
 
 - Drums: on the ENV page, Kick, Clap, Hat and Open hat now set how full each part is (50: as written, 0: silent), not how long it sounds.

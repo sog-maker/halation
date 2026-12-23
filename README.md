@@ -11,8 +11,8 @@ four synth tracks and a drum machine that play by themselves or under your hands
   <img src="https://img.shields.io/badge/hardware-M--VAVE%20FM--1-555" alt="Hardware: M-VAVE FM-1">
 </p>
 
-<p align="center"><b>New in 1.2.0:</b> four-bar patterns, and drum knobs that set how full each part is ·
-<a href="https://github.com/sog-maker/halation/releases/tag/v1.2.0">the release notes</a></p>
+<p align="center"><b>New in 1.2.1:</b> four-bar patterns, and drum knobs that set how full each part is ·
+<a href="https://github.com/sog-maker/halation/releases/tag/v1.2.1">the release notes</a></p>
 
 <p align="center"><b>New to HALATION?</b> Read the <a href="#controls">controls</a>, keep the <a href="docs/cheatsheet/HALATION-Cheat-Sheet.pdf">cheat sheet</a> (<a href="docs/cheatsheet/HALATION-Cheat-Sheet-DE.pdf">Deutsch</a>) next to the unit, and follow the <a href="INSTALL.md">installation</a>.<br>
 <b>In a DAW:</b> <a href="#vibe-fm">VIBE FM</a> runs the same instrument as a Vibe, and follows the DAW's transport.</p>
@@ -29,13 +29,13 @@ Custom firmware, at your own risk; the way back is below.
 
 Installing replaces the firmware on your FM-1 and can overwrite data saved on it. Back up what you want to keep.
 
-**Download** `halation-1.2.0.fwsc` from the latest release and check it against `SHA256SUMS`.
+**Download** `halation-1.2.1.fwsc` from the latest release and check it against `SHA256SUMS`.
 
 **With Python 3:**
 
     git clone --recursive https://github.com/charlesvestal/fm1-base
     pip install mido python-rtmidi
-    python fm1-base/tools/fm1_install.py halation-1.2.0.fwsc
+    python fm1-base/tools/fm1_install.py halation-1.2.1.fwsc
 
 **Connecting:** connect the FM-1 by USB and close programs that use its MIDI port. Do not unplug it until the installer reports that it is done.
 
